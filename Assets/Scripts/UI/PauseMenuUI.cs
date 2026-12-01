@@ -9,6 +9,11 @@ public class PauseMenuUI : MonoBehaviour
         PauseMenuManager.ShowPauseMenu += PauseGame;
     }
 
+    private void OnDisable()
+    {
+        PauseMenuManager.ShowPauseMenu -= PauseGame;
+    }
+
     private void PauseGame(bool isGamePaused)
     {
         if(isGamePaused)

@@ -9,6 +9,13 @@ public class LaunchReadyUI : MonoBehaviour
         PlayerMovement.onBallReadyForLaunch += ShowLaunchSignifier;
     }
 
+
+    private void OnDisable()
+    {
+        PlayerMovement.onBallReadyForLaunch -= ShowLaunchSignifier;
+    }
+
+
     private void ShowLaunchSignifier(bool isReadyForLaunch)
     {
         if(isReadyForLaunch) { _launchSignifier.SetActive(true); }
