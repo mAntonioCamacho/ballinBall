@@ -4,28 +4,36 @@ using UnityEngine;
 public class CheckpointManager : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D Player;
-    private Camera _mainCam;
+    [SerializeField] private Camera MainCamera;
     private Checkpoint _currentCheckpoint;
-    public static event Action StartTransition;
+    
+    public static event Action<Action> StartTransition;
 
     void Awake()
     {
         Checkpoint.NotifyCheckpointManager += UpdateCurrentCheckpoint;
-        TransitionManager.BeginTransition += CanResetPosition;
-        TransitionManager.ResetPlayer += SetPosition;
     }
 
-    void Start()
+
+    private void OnDisable()
     {
-        // This is crossed out because player shouldn't reset if they have never been to a checkpoint.
-        //CurrentCheckpoint = Player.position;
-        _mainCam = Camera.main;
+        Checkpoint.NotifyCheckpointManager -= UpdateCurrentCheckpoint;
     }
+
+
+    void Update()
+    {
+        if(Input.GetKeyUp(KeyCode.R))
+        {
+            CanResetPosition();
+        }
+    }
+
 
     private void CanResetPosition()
     {
         if(_currentCheckpoint == null) return;
-        StartTransition?.Invoke();
+        StartTransition?.Invoke(SetPosition);
     }
 
 
@@ -51,7 +59,7 @@ public class CheckpointManager : MonoBehaviour
         // place them at checkpoint position
         Player.position = _currentCheckpoint.GetPosition();
         // place the camera at the checkpoint position
-        _mainCam.transform.position = new Vector3(0, _currentCheckpoint.GetPositionY(), -10);
+        MainCamera.transform.position = new Vector3(0, _currentCheckpoint.GetPositionY(), -10);
     }
 
 

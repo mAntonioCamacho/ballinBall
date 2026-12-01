@@ -11,7 +11,7 @@ public class PlayerInput : MonoBehaviour
     /// 
     #region Player Movement Events
         public static event Action onPlayerLaunch;
-        public static event Action onPlayerSwapBall;
+        public static event Action<int> onPlayerSwapBall;
         public static event Action onPlayerBrakeStop;
     #endregion
     /// 
@@ -58,12 +58,10 @@ public class PlayerInput : MonoBehaviour
     private void CheckMouseInput()
     {
         CheckMouseInputDown();
-        if(!_wasPlayerClicked) return;
-
+        if(!_wasPlayerClicked) 
+            return;
         if(Input.GetMouseButton(0))
-        {
             onMouseDrag?.Invoke();
-        }
         CheckMouseInputUp();
     }
 
@@ -72,9 +70,9 @@ public class PlayerInput : MonoBehaviour
     {
         if(Input.GetMouseButtonUp(0))
         {
-            _wasPlayerClicked = false;
             onMouseUp?.Invoke();
             onPlayerLaunch?.Invoke();
+            _wasPlayerClicked = false;
         }
     }
 
@@ -92,10 +90,13 @@ public class PlayerInput : MonoBehaviour
 
     private bool MouseClickHitPlayer()
     {
+        // possible problem
         Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero);
-        if(hit.collider == null) return false;
-        return  hit.collider.CompareTag("Player");
+
+
+        Collider2D hit = Physics2D.OverlapPoint(mousePos);
+        if(hit == null) return false;
+        return  hit.CompareTag("Player");
     }
 
 
@@ -110,9 +111,17 @@ public class PlayerInput : MonoBehaviour
 
     private void CheckBallSwapInput()
     {
-        if(Input.GetKeyDown(_swapBall))
+        if(Input.GetKeyDown(KeyCode.Alpha1))
         {
-            onPlayerSwapBall?.Invoke();
+            onPlayerSwapBall?.Invoke(1);
+        }
+        if(Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            onPlayerSwapBall?.Invoke(2);
+        }
+        if(Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            onPlayerSwapBall?.Invoke(3);
         }
     }
 

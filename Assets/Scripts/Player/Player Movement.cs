@@ -9,9 +9,9 @@ public class PlayerMovement : MonoBehaviour
         [SerializeField] private Rigidbody2D _rBody;
         [SerializeField] private LayerMask _groundLayer;
 
-    [Header("Ray for Ground Check")]
-        [SerializeField] private float _groundCheckRayLength; 
-    
+    [Header("Ground Check Variables")]
+        [SerializeField] private Vector2 _groundBoxCheckSize; 
+        [SerializeField] private Vector2 _boxCheckPosition;
         public static event Action onBowlBallHitGround;
         public static event Action<bool> onBallReadyForLaunch;
 
@@ -27,18 +27,14 @@ public class PlayerMovement : MonoBehaviour
         private float _fallSpeedCap;
         private static bool _canLaunch;
         public static bool CanLaunch { get {return _canLaunch;} }
-
         /// <summary>
         /// This vector belongs to SmoothDamp function - don't use it
         /// </summary>
         private Vector2 _smoothDampVec;
         private float _smoothDampFloat;
         private float _downwardYvelocity;
-
-        /// <summary>
-        /// This value is for BOTH balls y velocity - since gravity changes between the two, y velocity is changed too.
-        /// </summary>
-        private float _trueGroundedValue = .16f;
+        private float _trueGroundedValue = 1.34f;
+        private float _autoStopSlowStrength = 2f;
 
     #endregion
     
@@ -53,12 +49,19 @@ public class PlayerMovement : MonoBehaviour
                 PlayerInput.onPlayerBrakeStop += BrakeStop;
             }
 
+            private void OnDisable()
+            {
+                BallFormManager.changeValues -= ChangeValues;
+                PlayerInput.onPlayerLaunch -= Launch;
+                PlayerInput.onPlayerBrakeStop -= BrakeStop;
+            }
+
 
             void Update()
             {
-                AutoSlowToStop();
-                _canLaunch = (Mathf.Abs(_rBody.velocity.x) < _trueGroundedValue && GroundedCheck()) ? true : false;
+                // UI CHECK
                 onBallReadyForLaunch?.Invoke(_canLaunch);
+                // SCREEN SHAKE FUNCTION CALL
                 BowlinBallHitGround();
             }
 
@@ -67,7 +70,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 Move();
                 FallVelocityCap();
-                
+                AutoSlowToStop();
             }
 
         #endregion
@@ -89,7 +92,8 @@ public class PlayerMovement : MonoBehaviour
             {
                 if(_canLaunch)
                 {
-                    _rBody.AddForce(_dragInput.FinalDragVector * _launchPower, ForceMode2D.Impulse);
+                    Vector2 lastValue = _dragInput.FinalDragVector * _launchPower;
+                    _rBody.AddForce(lastValue, ForceMode2D.Impulse);
                 }
                 _dragInput.FinalDragVector = Vector2.zero;
             }
@@ -108,11 +112,13 @@ public class PlayerMovement : MonoBehaviour
 
             private void AutoSlowToStop()
             {
+                _canLaunch = (Mathf.Abs(_rBody.velocity.x) < _trueGroundedValue && GroundedCheck()) ? true : false;
+                float sqrMag = Vector2.SqrMagnitude(_rBody.velocity);
                 // random value because testing for right frames to stop
-                if(Mathf.Abs(_rBody.velocity.x) < _trueGroundedValue && GroundedCheck() && Mathf.Abs(_rBody.velocity.x) > 0.01f)
+                if(sqrMag < _trueGroundedValue && _canLaunch)
                 {
-                    _rBody.velocity = Vector2.Lerp(_rBody.velocity, Vector2.zero, .8f);
-                    _rBody.angularVelocity = Mathf.Lerp(_rBody.angularVelocity, 0f, .8f);
+                    _rBody.velocity = Vector2.MoveTowards(_rBody.velocity, Vector2.zero, _autoStopSlowStrength * Time.fixedDeltaTime);
+                    _rBody.angularVelocity = Mathf.MoveTowards(_rBody.angularVelocity, 0f, _autoStopSlowStrength * Time.fixedDeltaTime);
                 }
             }
 
@@ -129,9 +135,11 @@ public class PlayerMovement : MonoBehaviour
             private bool GroundedCheck()
             {
                 // shoot ray downwards and check if we hit something on the ground layer
-                RaycastHit2D hit = Physics2D.Raycast(_rBody.position, Vector2.down, _groundCheckRayLength , _groundLayer);
+                //RaycastHit2D hit = Physics2D.Raycast(_rBody.position, Vector2.down, _groundCheckRayLength , _groundLayer);
+                // BETTER GROUND CHECK
+                Collider2D boxCheck = Physics2D.OverlapBox(_rBody.position - _boxCheckPosition, _groundBoxCheckSize, 0, _groundLayer);
                 // if we did not hit objects of type ground, return true otherwise false
-                return hit.collider != null;
+                return boxCheck != null;
             }
 
 

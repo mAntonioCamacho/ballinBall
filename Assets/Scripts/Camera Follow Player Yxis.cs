@@ -9,7 +9,8 @@ public class CameraFollowPlayerYxis : MonoBehaviour
     /// 
     /// 
     #region Camera Movement Variables
-        private float _lowestCamPos = 0f;
+        private float _lowestCamPos = 10f;
+        private float _highestCamPos = 100f;
         private float _cameraRiseSpeed = 1f; //was originally .5 -skye
         private float _cameraFallSpeed = 4f;
     #endregion
@@ -18,6 +19,19 @@ public class CameraFollowPlayerYxis : MonoBehaviour
     void Awake()
     {
         PlayerMovement.onBowlBallHitGround += ShakeScreen;
+    }
+
+
+    private void OnDisable()
+    {
+        PlayerMovement.onBowlBallHitGround -= ShakeScreen;
+    }
+
+
+    void Start()
+    {
+        _lowestCamPos = StartCameraPosition.GetStartingPoint().y;
+        _highestCamPos = EndCameraPosition.GetStartingPoint().y;
     }
 
 
@@ -39,7 +53,7 @@ public class CameraFollowPlayerYxis : MonoBehaviour
             _mainCam.transform.position = Vector3.Slerp(_mainCam.transform.position, target, Time.deltaTime * _cameraFallSpeed);
         }
         // camera go up
-        if(_mainCam.transform.position.y < _playerPos.position.y)
+        if(_mainCam.transform.position.y < _playerPos.position.y && _mainCam.transform.position.y < _highestCamPos)
         {
             _mainCam.transform.position = Vector3.Slerp(_mainCam.transform.position, target, Time.deltaTime * _cameraRiseSpeed);
         }

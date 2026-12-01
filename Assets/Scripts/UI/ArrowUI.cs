@@ -11,6 +11,14 @@ public class ArrowUI : MonoBehaviour
         PlayerMouseInput.onShowArrow += OnShowArrowObject;
     }
 
+
+    private void OnDisable()
+    {
+        PlayerMouseInput.onDrawArrow -= OnDrawArrowObject;
+        PlayerMouseInput.onShowArrow -= OnShowArrowObject;
+    }
+
+
     private void OnDrawArrowObject(Vector3 dragVector)
     {
         

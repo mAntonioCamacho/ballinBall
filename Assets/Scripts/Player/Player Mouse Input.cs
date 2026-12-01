@@ -4,13 +4,13 @@ using UnityEngine;
 public class PlayerMouseInput : MonoBehaviour
 {
     [SerializeField] private float arrowMaxLength = 1f;
-    private Vector3 mouseStartWorldPos;
+    private Vector2 mouseStartWorldPos;
     private Camera _mainCam;
     private bool _canUpdateLaunchValues => PlayerMovement.CanLaunch;
-    public Vector3 FinalDragVector { get; set; } = Vector2.zero;
+    public Vector2 FinalDragVector { get; set; } = Vector2.zero;
     public static event Action<Vector3> onDrawArrow;
     public static event Action<bool> onShowArrow;
-
+    private bool _launchDragStarted;
 
     void Awake()
     {
@@ -18,6 +18,15 @@ public class PlayerMouseInput : MonoBehaviour
         PlayerInput.onMouseDrag += OnDragMouse;
         PlayerInput.onMouseUp += OnMouseButtonUp;
     }
+
+
+    private void OnDisable()
+    {
+        PlayerInput.onMouseDown -= OnMouseButtonDown;
+        PlayerInput.onMouseDrag -= OnDragMouse;
+        PlayerInput.onMouseUp -= OnMouseButtonUp;
+    }
+
 
     void Start()
     {
@@ -29,7 +38,12 @@ public class PlayerMouseInput : MonoBehaviour
 
     private void OnMouseButtonDown()
     {
-        if(!_canUpdateLaunchValues) return;
+        if(!_canUpdateLaunchValues) 
+        {
+            _launchDragStarted = false;
+            return;
+        }
+        _launchDragStarted = true;
         mouseStartWorldPos = GetMouseWorldPosition();
         // player pressed mouse button so turn on arrow object
         onShowArrow?.Invoke(true);
@@ -38,38 +52,35 @@ public class PlayerMouseInput : MonoBehaviour
 
     private void OnDragMouse()
     {
-        if(!_canUpdateLaunchValues) return;
+        if(!_launchDragStarted) return;
         // these values are calculating while the player holds button down and drags the mouse around
         // this is updating the arrow
-        Vector3 currentMousePos = GetMouseWorldPosition();
-        Vector3 dragVector = currentMousePos - mouseStartWorldPos;
+        Vector2 currentMousePos = GetMouseWorldPosition();
+        Vector2 dragVector = currentMousePos - mouseStartWorldPos;
         
         // update the arrow 
-        onDrawArrow?.Invoke(dragVector);
-        
+        onDrawArrow?.Invoke(dragVector); 
     }
 
 
     private void OnMouseButtonUp()
     {
-        if(!_canUpdateLaunchValues) return;
+        if(!_launchDragStarted) return;
+        FinalDragVector = Vector2.zero;
         // these values are used for the launch
-        Vector3 currentMousePos = GetMouseWorldPosition();
+        Vector2 currentMousePos = GetMouseWorldPosition();
         // -1 because we want the vector to shoot in the opposite direction of where the player drags the mouse
-        Vector3 dragVector = (currentMousePos - mouseStartWorldPos) * -1;
+        Vector2 dragVector = (currentMousePos - mouseStartWorldPos) * -1;
         float currentDistance = dragVector.magnitude;
 
         float maxAllowedLength = GetMaxArrowLength();
         float finalLength = Mathf.Min(currentDistance, maxAllowedLength);
 
-        if(currentDistance > .001f)
+        // small little values are ignored - player MUST drag at least that much... however much that it is world space?
+        if(currentDistance > .25f)
         {
             Vector2 direction = dragVector.normalized;
             FinalDragVector = direction * finalLength;
-        }
-        else
-        {
-            FinalDragVector = Vector2.zero;
         }
 
         onShowArrow?.Invoke(false);
@@ -82,7 +93,7 @@ public class PlayerMouseInput : MonoBehaviour
     }
 
 
-    private Vector3 GetMouseWorldPosition()
+    private Vector2 GetMouseWorldPosition()
     {
         // screen to world point returns the input of the screen space where the player clicked, but in the form of world space coordinates
         // this allows for small increments of power - the vector that is produced isn't just a massive value.

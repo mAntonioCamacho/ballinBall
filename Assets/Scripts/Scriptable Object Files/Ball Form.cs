@@ -13,5 +13,7 @@ public class BallForm : ScriptableObject
     public float inAirSpeed;
     public float fallSpeedCap;
     public bool canBreakObjects;
+    public bool isAvailable;
+    public Vector2 ballSize;
     
 }

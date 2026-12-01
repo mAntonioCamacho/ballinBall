@@ -7,17 +7,24 @@ public class BallFormManager : MonoBehaviour
     [SerializeField] private Rigidbody2D _playerRb;
     [SerializeField] private BallForm[] _allBallForms;
     public BallForm currentScriptObjBallForm { get; private set; }
-    private int _ballIndex = 0;
     public static event Action<float,float,float,float,float> changeValues;
     public enum BallType { BounceBall = 0, BowlBall = 1 }
     public static BallType currentBall;
-
+    private int _firstBall = 0;
 
     void Awake()
     {
-        PlayerInput.onPlayerSwapBall += SwapBall;    
-        currentScriptObjBallForm = _allBallForms[_ballIndex];
-        currentBall = (BallType)_ballIndex;
+        PlayerInput.onPlayerSwapBall += SwapBall;
+        NewBallAvailable.ballCollected += AddNewBall;
+        currentScriptObjBallForm = _allBallForms[_firstBall];
+        currentBall = (BallType)_firstBall;
+    }
+
+
+    private void OnDisable()
+    {
+        PlayerInput.onPlayerSwapBall -= SwapBall;
+        NewBallAvailable.ballCollected -= AddNewBall;
     }
 
 
@@ -26,12 +33,14 @@ public class BallFormManager : MonoBehaviour
         ChangeValues(currentScriptObjBallForm);
     }
 
-    private void SwapBall()
+    private void SwapBall(int ballSelect)
     {
-        _ballIndex = (_ballIndex < _allBallForms.Length - 1) ? ++_ballIndex : 0;
-        currentScriptObjBallForm = _allBallForms[_ballIndex];
+        if(!_allBallForms[--ballSelect].isAvailable) return;
+        if(_allBallForms[(int)currentBall] == _allBallForms[ballSelect]) return;
+
+        currentScriptObjBallForm = _allBallForms[ballSelect];
         ChangeValues(currentScriptObjBallForm);
-        currentBall = (BallType)_ballIndex;
+        currentBall = (BallType)ballSelect;
     }
 
     private void ChangeValues(BallForm newForm)
@@ -40,6 +49,7 @@ public class BallFormManager : MonoBehaviour
         _playerSprite.color = newForm.spriteColor;
         _playerRb.sharedMaterial = newForm.ballPhysics;
         _playerRb.gravityScale = newForm.playerGravity;
+        _playerRb.transform.localScale = newForm.ballSize;
         changeValues?.Invoke(
             newForm.launchPower,
             newForm.moveSpeed,
@@ -49,5 +59,9 @@ public class BallFormManager : MonoBehaviour
         );
     }
 
+    private void AddNewBall(int newBall)
+    {
+        _allBallForms[--newBall].isAvailable = true;
+    }
 
 }
