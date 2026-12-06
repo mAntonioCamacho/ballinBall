@@ -180,11 +180,7 @@ public class PlayerMovement : MonoBehaviour
             /// </summary>
             private void FallVelocityCap()
             {
-                if(Math.Abs(_rBody.velocity.y) > _fallSpeedCap || Math.Abs(_rBody.velocity.x) > _fallSpeedCap)
-                {
-                    _rBody.velocity = new Vector2(_fallSpeedCap, _fallSpeedCap);
-                }
-                //_rBody.velocity = (_rBody.velocity.y < -(_fallSpeedCap)) ? new Vector2(_rBody.velocity.x, -(_fallSpeedCap)) : _rBody.velocity;
+                _rBody.velocity = Vector2.ClampMagnitude(_rBody.velocity, _fallSpeedCap);
             }
 
 
