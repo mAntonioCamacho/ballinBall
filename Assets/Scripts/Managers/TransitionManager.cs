@@ -39,7 +39,7 @@ public class TransitionManager : MonoBehaviour
         {
             _isTransitioning = true;
             StartCoroutine(FadeIn());
-            yield return new WaitForSeconds(2.5f);
+            yield return new WaitForSeconds(.5f);
             callback();
             yield return null;
             StartCoroutine(FadeOut());
@@ -53,7 +53,7 @@ public class TransitionManager : MonoBehaviour
             while(fadeTimer < fadeDuration)
             {
                 yield return null;
-                fadeTimer += .008f;
+                fadeTimer += .03f;
                 c.a = 1.0f - Mathf.Clamp01(fadeTimer/fadeDuration);
                 _fadeScreenImage.color = c;
             }
@@ -71,7 +71,7 @@ public class TransitionManager : MonoBehaviour
             while(fadeTimer < fadeDuration)
             {
                 yield return null;
-                fadeTimer += .008f;
+                fadeTimer += .03f;
                 c.a = Mathf.Clamp01(fadeTimer/fadeDuration);
                 _fadeScreenImage.color = c;
             }

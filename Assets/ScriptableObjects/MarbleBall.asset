@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MarbleBall
   m_EditorClassIdentifier: 
   sprite: {fileID: 21300000, guid: bdc9c92e6bb311c49b7418b0ee4f10d7, type: 3}
-  spriteColor: {r: 0.9245283, g: 0.2921858, b: 0.65065336, a: 1}
+  spriteColor: {r: 1, g: 1, b: 1, a: 1}
   ballPhysics: {fileID: 6200000, guid: 7866dc82350c55a4d90b5d72566b3243, type: 2}
   launchPower: 120
   moveSpeed: 0.1

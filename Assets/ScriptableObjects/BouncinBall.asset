@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ab86496819a18b459e586b32bb79bbe, type: 3}
   m_Name: BouncinBall
   m_EditorClassIdentifier: 
-  sprite: {fileID: 21300000, guid: bdc9c92e6bb311c49b7418b0ee4f10d7, type: 3}
+  sprite: {fileID: 21300000, guid: 370604ae262816b42a5a814b2ba581fb, type: 3}
   spriteColor: {r: 1, g: 1, b: 1, a: 1}
   ballPhysics: {fileID: 6200000, guid: 22fe526bfd327394e840d4781fb68d45, type: 2}
   launchPower: 30
@@ -23,4 +23,4 @@ MonoBehaviour:
   fallSpeedCap: 30
   canBreakObjects: 0
   isAvailable: 1
-  ballSize: {x: 1, y: 1}
+  ballSize: {x: 0.6, y: 0.6}

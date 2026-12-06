@@ -8,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
         [SerializeField] private PlayerMouseInput _dragInput;
         [SerializeField] private Rigidbody2D _rBody;
         [SerializeField] private LayerMask _groundLayer;
+        [SerializeField] private LayerMask _movingPlatformsLayer;
 
     [Header("Ground Check Variables")]
         [SerializeField] private Vector2 _groundBoxCheckSize; 
@@ -71,6 +72,7 @@ public class PlayerMovement : MonoBehaviour
                 Move();
                 FallVelocityCap();
                 AutoSlowToStop();
+                UpdateMovementOnPlatforms();
             }
 
         #endregion
@@ -122,11 +124,20 @@ public class PlayerMovement : MonoBehaviour
                 }
             }
 
+            private void UpdateMovementOnPlatforms()
+            {
+                if(OnMovingPlatform())
+                {
+                    _rBody.freezeRotation = true;
+                }
+                else
+                {
+                    _rBody.freezeRotation = false;
+                }
+            }
 
         #endregion
-    ///
-    /// 
-    /// 
+   
         #region Helper Logic Functions 
             /// <summary>
             /// Simple ground check - mostly for not allowing the player to launch in air or to allow braking while rolling around.
@@ -142,6 +153,12 @@ public class PlayerMovement : MonoBehaviour
                 return boxCheck != null;
             }
 
+            private bool OnMovingPlatform()
+            {
+                Collider2D boxCheck = Physics2D.OverlapBox(_rBody.position - _boxCheckPosition, _groundBoxCheckSize, 0, _movingPlatformsLayer);
+                return boxCheck != null;
+                
+            }
 
             private void BowlinBallHitGround()
             {
@@ -149,7 +166,7 @@ public class PlayerMovement : MonoBehaviour
                 {
                     _downwardYvelocity = _rBody.velocity.y;
                 }
-                if(GroundedCheck() && _downwardYvelocity < -20f && BallFormManager.currentBall == BallFormManager.BallType.BowlBall)
+                if(GroundedCheck() && _downwardYvelocity < -5f && BallFormManager.currentBall == BallFormManager.BallType.BowlBall)
                 {
                     onBowlBallHitGround?.Invoke();
                     _downwardYvelocity = 0;
@@ -158,12 +175,16 @@ public class PlayerMovement : MonoBehaviour
 
 
             /// <summary>
-            /// Caps the downward y velocity to the value of _fallSpeedCap to not allow the player to bounce higher and higher 
+            /// Caps the velocity to the value of _fallSpeedCap to not allow the player to bounce higher and higher 
             /// upon switching balls. Momentum is carried from ball to ball without this code snippet.
             /// </summary>
             private void FallVelocityCap()
             {
-                _rBody.velocity = (_rBody.velocity.y < -(_fallSpeedCap)) ? new Vector2(_rBody.velocity.x, -(_fallSpeedCap)) : _rBody.velocity;
+                if(Math.Abs(_rBody.velocity.y) > _fallSpeedCap || Math.Abs(_rBody.velocity.x) > _fallSpeedCap)
+                {
+                    _rBody.velocity = new Vector2(_fallSpeedCap, _fallSpeedCap);
+                }
+                //_rBody.velocity = (_rBody.velocity.y < -(_fallSpeedCap)) ? new Vector2(_rBody.velocity.x, -(_fallSpeedCap)) : _rBody.velocity;
             }
 
 

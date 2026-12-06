@@ -54,12 +54,14 @@ public class CheckpointManager : MonoBehaviour
 
     private void SetPosition()
     {
+        Player.freezeRotation = true;
         // stop player
         Player.velocity = Vector2.zero;
         // place them at checkpoint position
         Player.position = _currentCheckpoint.GetPosition();
         // place the camera at the checkpoint position
-        MainCamera.transform.position = new Vector3(0, _currentCheckpoint.GetPositionY(), -10);
+        MainCamera.transform.position = new Vector3(0, _currentCheckpoint.GetPositionY(), -20);
+        Player.freezeRotation = false;
     }
 
 
